@@ -1,0 +1,11 @@
+CompileFlags:
+  CompilationDatabase: build
+  Add:
+    - "-I/Users/nathanbalducci/JUCE/SNEEZE/build/SNEEZE_artefacts/JuceLibraryCode"
+    - "-I/Users/nathanbalducci/JUCE/modules"
+
+Index:
+  Background: Build
+
+Diagnostics:
+  UnusedIncludes: None
