@@ -1,0 +1,14 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/nathanbalducci/JUCE/SNEEZE/cmake_install.cmake",
+		"/Users/nathanbalducci/JUCE/SNEEZE/build/JUCE/cmake_install.cmake",
+		"/Users/nathanbalducci/JUCE/SNEEZE/build/JUCE/modules/cmake_install.cmake",
+		"/Users/nathanbalducci/JUCE/SNEEZE/build/JUCE/extras/Build/cmake_install.cmake",
+		"/Users/nathanbalducci/JUCE/SNEEZE/build/JUCE/extras/Build/juceaide/cmake_install.cmake",
+		"/Users/nathanbalducci/JUCE/SNEEZE/libs/chowdsp_wdf/cmake_install.cmake",
+		"/Users/nathanbalducci/JUCE/SNEEZE/_deps/glm-build/cmake_install.cmake",
+		"/Users/nathanbalducci/JUCE/SNEEZE/_deps/glm-build/glm/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

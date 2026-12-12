@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/nathanbalducci/JUCE/SNEEZE/_deps/glm-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

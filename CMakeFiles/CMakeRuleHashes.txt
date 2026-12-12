@@ -1,0 +1,9 @@
+# Hashes of file build rules.
+b6661fe6b873c45563da92d7a2580827 CMakeFiles/SNEEZEShaders
+366be91329f6eaa24088085d384af232 CMakeFiles/run
+83f8791aa5a327c19533cd8de5839924 SNEEZE_artefacts/JuceLibraryCode/JuceHeader.h
+ac73e241c802536518918d8b7baf4f29 SNEEZE_artefacts/JuceLibraryCode/SNEEZE_AU/PkgInfo
+fc80e965c5a6c1df9495bf7613a0e526 SNEEZE_artefacts/JuceLibraryCode/SNEEZE_Standalone/PkgInfo
+a2cf3fd26ee2b246631411631671336c SNEEZE_artefacts/JuceLibraryCode/SNEEZE_VST3/PkgInfo
+b08011dc22a472455a3f1ab031f76321 shaders/grid3d.frag.spv
+ae9dbaef057f19d2280a040a8d22c82c shaders/grid3d.vert.spv
