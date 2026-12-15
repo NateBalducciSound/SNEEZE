@@ -88,10 +88,9 @@ private:
                                                           legatoAttachment,
                                                           portaAttachment;
 
-    juce::Slider legatoTimeKnob, portaSpeedKnob;
-    juce::Label  legatoTimeLabel, portaSpeedLabel;
-    juce::AudioProcessorValueTreeState::SliderAttachment legatoTimeAttachment,
-                                                          portaSpeedAttachment;
+    juce::Slider portaSpeedKnob;
+    juce::Label  portaSpeedLabel;
+    juce::AudioProcessorValueTreeState::SliderAttachment portaSpeedAttachment;
 
     juce::Slider attackKnob, decayKnob, sustainKnob, releaseKnob;
     juce::Label  attackLabel, decayLabel, sustainLabel, releaseLabel;
@@ -101,7 +100,9 @@ private:
                                                           releaseAttachment;
 
     juce::ComboBox waveSelector;
-  juce::ComboBox voiceModeSelector;
+    juce::ComboBox voiceModeSelector;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> waveSelectorAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> voiceModeSelectorAttachment;
 
     juce::TextButton randomizeButton{"Randomize"};
   juce :: TextButton resetButton{"Reset"};

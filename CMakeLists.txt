@@ -5,16 +5,16 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_DEFAULT_TARGET SNEEZE_Standalone)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# ── JUCE ──────────────────────────────────────────────────────────────────────
+# JUCE
 add_subdirectory(/Users/nathanbalducci/JUCE /Users/nathanbalducci/JUCE/SNEEZE/build/JUCE)
 
-# ── chowdsp_wdf (header-only) ─────────────────────────────────────────────────
+# chowdsp_wdf
 add_subdirectory(libs/chowdsp_wdf)
 
-# ── Vulkan ────────────────────────────────────────────────────────────────────
+# Vulkan
 find_package(Vulkan REQUIRED)
 
-# ── GLM (header-only math) ────────────────────────────────────────────────────
+# GLM stuff
 include(FetchContent)
 FetchContent_Declare(
   glm
@@ -23,7 +23,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glm)
 
-# ── Shader compilation ────────────────────────────────────────────────────────
+# shader compile stuff so I dont need to fricking compile it each time
 find_program(GLSLC glslc HINTS ENV VULKAN_SDK PATH_SUFFIXES bin)
 if(NOT GLSLC)
   message(FATAL_ERROR "glslc not found — install the Vulkan SDK and ensure it is on PATH.")
@@ -53,7 +53,7 @@ endforeach()
 
 add_custom_target(SNEEZEShaders DEPENDS ${SHADER_OUTPUTS})
 
-# ── Plugin target ─────────────────────────────────────────────────────────────
+#Plugin target
 juce_add_plugin(SNEEZE
     COMPANY_NAME "HSDX"
     BUNDLE_ID "com.hsdx.sneeze"
@@ -67,7 +67,7 @@ juce_add_plugin(SNEEZE
     PLUGIN_CODE Snze
     FORMATS AU VST3 Standalone
     PRODUCT_NAME "SNEEZE"
-)
+    )
 
 add_dependencies(SNEEZE SNEEZEShaders)
 juce_generate_juce_header(SNEEZE)

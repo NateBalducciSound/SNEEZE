@@ -28,7 +28,6 @@ SneezeAudioProcessorEditor::SneezeAudioProcessorEditor (SneezeAudioProcessor& p)
       nesFilterAttachment  (p.apvts, "nesFilter",    nesFilterButton),
       legatoAttachment     (p.apvts, "legato",       legatoButton),
       portaAttachment      (p.apvts, "portamento",   portaButton),
-      legatoTimeAttachment (p.apvts, "legatoTime",   legatoTimeKnob),
       portaSpeedAttachment (p.apvts, "portaSpeed",   portaSpeedKnob),
       attackAttachment     (p.apvts, "attack",        attackKnob),
       decayAttachment      (p.apvts, "decay",         decayKnob),
@@ -92,7 +91,6 @@ SneezeAudioProcessorEditor::SneezeAudioProcessorEditor (SneezeAudioProcessor& p)
         btn->setColour (juce::ToggleButton::tickDisabledColourId, juce::Colours::grey);
     }
 
-    styleKnob (legatoTimeKnob, legatoTimeLabel, "Legato ms");
     styleKnob (portaSpeedKnob, portaSpeedLabel, "Porta ms");
     styleKnob (attackKnob,     attackLabel,     "Attack");
     styleKnob (decayKnob,      decayLabel,      "Decay");
@@ -111,8 +109,6 @@ SneezeAudioProcessorEditor::SneezeAudioProcessorEditor (SneezeAudioProcessor& p)
     addAndMakeVisible (volumeSlider);
     addAndMakeVisible (nesFilterButton);
     addAndMakeVisible (legatoButton);
-    addAndMakeVisible (legatoTimeKnob);
-    addAndMakeVisible (legatoTimeLabel);
     addAndMakeVisible (portaButton);
     addAndMakeVisible (portaSpeedKnob);
     addAndMakeVisible (portaSpeedLabel);
@@ -124,30 +120,20 @@ SneezeAudioProcessorEditor::SneezeAudioProcessorEditor (SneezeAudioProcessor& p)
     waveSelector.addItem ("Triangle", 2);
     waveSelector.addItem ("Noise",    3);
     waveSelector.addItem ("Sine",     4);
-    waveSelector.setSelectedId (1, juce::dontSendNotification);
     waveSelector.setColour (juce::ComboBox::backgroundColourId, juce::Colour(0xff1a1a2e));
     waveSelector.setColour (juce::ComboBox::textColourId,       juce::Colour(0xff00ff88));
     waveSelector.setColour (juce::ComboBox::outlineColourId,    juce::Colour(0xff00ff88));
-    waveSelector.onChange = [this]
-    {
-        int type = waveSelector.getSelectedId() - 1; // 0-based
-        if (auto* p = audioProcessor.apvts.getParameter("waveType"))
-            p->setValueNotifyingHost(p->convertTo0to1((float)type));
-    };
+    waveSelectorAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(
+        audioProcessor.apvts, "waveType", waveSelector);
     addAndMakeVisible (waveSelector);
 
     voiceModeSelector.addItem ("Mono", 1);
     voiceModeSelector.addItem ("Poly", 2);
-    voiceModeSelector.setSelectedId (1, juce::dontSendNotification);
     voiceModeSelector.setColour (juce::ComboBox::backgroundColourId, juce::Colour(0xff1a1a2e));
     voiceModeSelector.setColour (juce::ComboBox::textColourId,       juce::Colour(0xff00ff88));
     voiceModeSelector.setColour (juce::ComboBox::outlineColourId,    juce::Colour(0xff00ff88));
-    voiceModeSelector.onChange = [this]
-    {
-        int mode = voiceModeSelector.getSelectedId() - 1;
-        if (auto* p = audioProcessor.apvts.getParameter("voiceMode"))
-            p->setValueNotifyingHost(p->convertTo0to1((float)mode));
-    };
+    voiceModeSelectorAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(
+        audioProcessor.apvts, "voiceMode", voiceModeSelector);
     addAndMakeVisible (voiceModeSelector);
 
     randomizeButton.setColour (juce::TextButton::buttonColourId,  juce::Colour(0xff003322));
@@ -405,11 +391,6 @@ void SneezeAudioProcessorEditor::resized()
 
     // Legato toggle
     legatoButton.setBounds (area.removeFromLeft(col9).withSizeKeepingCentre(col9 - 4, 22));
-
-    // Legato Time knob
-    auto ltCol = area.removeFromLeft(col9);
-    legatoTimeLabel.setBounds (ltCol.removeFromBottom(labelH));
-    legatoTimeKnob.setBounds (ltCol);
 
     // Portamento toggle
     portaButton.setBounds (area.removeFromLeft(col9).withSizeKeepingCentre(col9 - 4, 22));

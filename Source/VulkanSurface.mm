@@ -7,9 +7,8 @@
 #include <vulkan/vulkan_metal.h>
 
 // Creates a child NSView with a CAMetalLayer at the given JUCE-space bounds
-// (origin top-left of parent). parentHeight is the total NSView height so
-// we can flip the Y coordinate into AppKit space (origin bottom-left).
-// Returns an opaque handle to the child NSView (retained).
+// and returns an opaque handle to the child NSView
+//I will be honest mike I do not fully understand this, it was a lot of googling and //some claude help
 void* createMetalChildView(void* parentViewHandle,
                            int /*parentHeight_unused*/,
                            int juceX, int juceY,
@@ -17,9 +16,9 @@ void* createMetalChildView(void* parentViewHandle,
 {
     NSView* parent = (__bridge NSView*)parentViewHandle;
 
-    // JUCE NSViews return YES for isFlipped, meaning y=0 is at the TOP —
-    // the same convention as JUCE coordinates. Use juceY directly.
-    // For any non-flipped parent (rare), fall back to the AppKit flip.
+    // JUCE NSViews return YES for isFlipped
+    // the same convention as JUCE coordinates
+    // Juce coordinates will match this if not check appkit flip stat
     NSRect frame;
     if ([parent isFlipped]) {
         frame = NSMakeRect(juceX, juceY, w, h);

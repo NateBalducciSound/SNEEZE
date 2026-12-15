@@ -44,10 +44,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout SneezeAudioProcessor::create
     params.push_back(std::make_unique<juce::AudioParameterInt> ("waveType",   "Wave Type",  0, 3, 0));
     params.push_back(std::make_unique<juce::AudioParameterBool>("nesFilter",  "NES Filter", false));
     params.push_back(std::make_unique<juce::AudioParameterBool>("legato",     "Legato",     false));
-    params.push_back(std::make_unique<juce::AudioParameterFloat>("legatoTime","Legato Time", 0.0f, 500.0f, 50.0f));
     params.push_back(std::make_unique<juce::AudioParameterBool>("portamento", "Portamento", false));
     params.push_back(std::make_unique<juce::AudioParameterFloat>("portaSpeed","Porta Speed", 1.0f, 1000.0f, 100.0f));
-    params.push_back(std::make_unique<juce::AudioParameterInt> ("voiceMode", "Voice Mode",  0, 1, 0));
+    params.push_back(std::make_unique<juce::AudioParameterInt> ("voiceMode", "Voice Mode",  1, 2, 1));
     params.push_back(std::make_unique<juce::AudioParameterFloat>("attack",   "Attack",   0.0f, 2000.0f, 10.0f));
     params.push_back(std::make_unique<juce::AudioParameterFloat>("decay",    "Decay",    0.0f, 2000.0f, 100.0f));
     params.push_back(std::make_unique<juce::AudioParameterFloat>("sustain",  "Sustain",  0.0f, 1.0f,    0.8f));
@@ -153,9 +152,9 @@ void SneezeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     float baseDuty  = apvts.getRawParameterValue("duty")->load();
     int   waveType  = (int) apvts.getRawParameterValue("waveType")->load();
     bool  nesFilter = apvts.getRawParameterValue("nesFilter")->load() > 0.5f;
-    bool  legato    = apvts.getRawParameterValue("legato")->load() > 0.5f;
-    bool  porta     = apvts.getRawParameterValue("portamento")->load() > 0.5f;
-    float portaSpd  = apvts.getRawParameterValue("portaSpeed")->load();  // ms to reach target
+    bool  legato     = apvts.getRawParameterValue("legato")->load() > 0.5f;
+    bool  porta      = apvts.getRawParameterValue("portamento")->load() > 0.5f;
+    float portaSpd   = apvts.getRawParameterValue("portaSpeed")->load();
 
 
     //tempo sync from daw
@@ -172,7 +171,7 @@ void SneezeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
         auto msg = meta.getMessage();
         if (msg.isNoteOn()) {
           //mono voice allows for portamento and legato
-            if (voiceMode == 0)
+            if (voiceMode == 1)
             {
                 Voice& voice = voices[0];
                 if (legato && voice.noteIsOn)
@@ -182,13 +181,14 @@ void SneezeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
                 }
                 else
                 {
-                    voice.phase         = 0.0;
+                    if (voice.envStage == EnvStage::Idle)
+                        voice.phase = 0.0;
                     voice.noiseLFSR     = 1;
                     voice.noisePhaseAcc = 0.0;
                     voice.midiNote      = msg.getNoteNumber();
                     voice.targetFreq    = juce::MidiMessage::getMidiNoteInHertz(voice.midiNote);
-                    voice.portaFreq     = voice.noteIsOn ? voice.frequency : voice.targetFreq;
-                voice.envStage      = EnvStage::Attack;
+                    voice.portaFreq     = voice.noteIsOn ? voice.portaFreq : voice.targetFreq;
+                    voice.envStage      = EnvStage::Attack;
                 }
                 voice.noteIsOn = true;
             } else {
@@ -199,7 +199,9 @@ void SneezeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
                 if (freeVoice == -1) freeVoice = 0;
 
                 Voice& voice        = voices[freeVoice];
-                voice.phase         = 0.0;
+                // reset phase if voice hasn't been played, fixes the click issue on triangle and sine
+                if (voice.envStage == EnvStage::Idle)
+                    voice.phase = 0.0;
                 voice.noiseLFSR     = 1;
                 voice.noisePhaseAcc = 0.0;
                 voice.midiNote      = msg.getNoteNumber();
@@ -304,7 +306,7 @@ void SneezeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
                 float triSample     = triTable[sampleIndex] + interpolant * (triTable[nextIndex] - triTable[sampleIndex]);
                 raw = triSample * masterVol * volScale;
             }
-            else if (waveType == 2) //noise on a step based synthesis method
+            else if (waveType == 2) //noise on a LFSR step based synthesis method
             {
                 voice.noisePhaseAcc += phaseIncrement;
                 if (voice.noisePhaseAcc >= 1.0)
