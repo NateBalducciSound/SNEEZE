@@ -1,4 +1,7 @@
 build/
 *.o
+*.zip
+sneeze-release-build/
+SNEEZE_SOURCE_CODE/
 nathanbalducci@Nathans-Macbook
 nathanbalducci@Nathans-MacBook-Pro.local.*
